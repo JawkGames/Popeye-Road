@@ -1,0 +1,19 @@
+{
+  "name": "popeye-road",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node tools/check.mjs",
+    "build": "node tools/web.mjs",
+    "android": "npm run build && node tools/android.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.0.0",
+    "@capacitor/core": "8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.0.0",
+    "sharp": "0.34.5"
+  }
+}

@@ -1,0 +1,52 @@
+apply plugin: 'com.android.application'
+
+def releaseKey = System.getenv('KEYSTORE_PATH')
+def props = new Properties()
+file('version.properties').withInputStream { props.load(it) }
+android {
+    namespace 'com.jawk.popeyeroad'
+    compileSdk rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId 'com.jawk.popeyeroad'
+        minSdk 26
+        targetSdk rootProject.ext.targetSdkVersion
+        versionCode props.getProperty('code').toInteger()
+        versionName props.getProperty('name')
+    }
+    signingConfigs {
+        if (releaseKey) {
+            upload {
+                storeFile file(releaseKey)
+                storePassword System.getenv('UPLOAD_KEY_PASSWORD')
+                keyAlias 'upload'
+                keyPassword System.getenv('UPLOAD_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (releaseKey) signingConfig signingConfigs.upload
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    androidResources { noCompress += ['glb','ogg','woff2','bin'] }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+}
+repositories {
+    flatDir { dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs' }
+}
+dependencies {
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    implementation project(':capacitor-cordova-android-plugins')
+    implementation 'com.google.android.gms:play-services-ads:25.6.0'
+    implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
+}
+apply from: 'capacitor.build.gradle'

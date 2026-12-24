@@ -1,0 +1,12 @@
+{
+  "appId": "com.jawk.popeyeroad",
+  "appName": "Popeye Road",
+  "webDir": "dist",
+  "backgroundColor": "#143451",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#143451",
+    "adjustMarginsForEdgeToEdge": "disable",
+    "webContentsDebuggingEnabled": false
+  }
+}
