@@ -1,0 +1,61 @@
+name: Android
+on:
+  push:
+    branches: [main]
+    paths: ['native/**', 'src/**', 'tools/**', 'assets/**', 'index.html', 'style.css', 'package.json', 'capacitor.config.json']
+  workflow_dispatch:
+    inputs:
+      target:
+        type: choice
+        description: Android package
+        options: [apk, release]
+        default: apk
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - run: npm install --no-fund --no-audit
+      - run: npm run check
+      - run: npm run android
+      - name: Device APK
+        if: inputs.target != 'release'
+        working-directory: android
+        run: bash gradlew :app:assembleDebug --no-daemon
+      - name: Signed Play bundle and APK
+        if: github.event_name == 'workflow_dispatch' && inputs.target == 'release' && github.ref == 'refs/heads/main'
+        working-directory: android
+        env:
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          set -eu
+          test -n "$UPLOAD_KEYSTORE_BASE64"
+          test -n "$UPLOAD_KEY_PASSWORD"
+          export KEYSTORE_PATH="$RUNNER_TEMP/upload.jks"
+          trap 'rm -f "$KEYSTORE_PATH"' EXIT
+          printf '%s' "$UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          bash gradlew :app:bundleRelease :app:assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Popeye-Road-${{ inputs.target || 'apk' }}
+          if-no-files-found: error
+          path: |
+            android/app/build/outputs/apk/*/*.apk
+            android/app/build/outputs/bundle/release/*.aab
+            android/app/build/outputs/mapping/release/mapping.txt
