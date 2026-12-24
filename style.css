@@ -110,7 +110,7 @@ article nav button,.languages button{font-size:.88em;padding:.35em;min-height:ca
 .locker nav{gap:calc(1.25 * var(--u))}
 .locker nav button{flex:1;font-size:.85em;padding:.33em .12em;min-height:calc(9 * var(--u))}
 .tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:.51em}
-.item{width:calc(12.3 * var(--u));height:calc(12.3 * var(--u));border-radius:.8em;padding:.14em;background:var(--ink);min-height:0;box-shadow:0 2px #031d3f}
+.item{width:calc(12 * var(--u));height:calc(12 * var(--u));border-radius:.8em;padding:.14em;background:var(--ink);min-height:0;box-shadow:0 2px #031d3f}
 .item.active{background:#ffe55e;border-color:#ffb119;outline:2px solid #ec7e14}
 .item b{width:100%;height:100%;display:grid;place-items:center;font:700 1.38em system-ui;border-radius:.36em}
 .item small{position:absolute;bottom:-.28em;right:-.25em;border-radius:1em;background:#173352;font-size:.67em;padding:.16em}
@@ -118,6 +118,14 @@ article nav button,.languages button{font-size:.88em;padding:.35em;min-height:ca
 .worn,.poor{filter:saturate(.45)}
 .busy #ui,.busy #ui *{pointer-events:none!important}
 .busy:after{content:'';position:fixed;inset:0;background:#00244966;z-index:7}
+@media (max-aspect-ratio: 1/2){
+  .bar,.shopbar{width:94%}
+  #art>div{height:188vw}
+  #dock{bottom:max(5.5vh,var(--bottom))}
+  .dir{width:19vw;height:19vw}
+  #pad{bottom:max(4.2vh,var(--bottom))}
+  .locker{bottom:max(3.3vh,var(--bottom))}
+}
 @media (min-aspect-ratio:1/1){
   :root{--u:min(.55vh, 5px)}
   .dir{width:14vh;height:14vh}

@@ -72,7 +72,7 @@ export class Voyage {
     this.queue = [];
     this.hop = null;
     this.face = Math.PI;
-    this.air = this.land = this.crash = 0;
+    this.steps = this.air = this.land = this.crash = 0;
     this.dead = false;
     this.leg = 0;
     this.sync();
@@ -82,7 +82,7 @@ export class Voyage {
     return this.lanes.get(row);
   }
   sync() {
-    for(let r=this.row-10;r<=this.row+23;r++) {
+    for(let r=this.row-12;r<=this.row+23;r++) {
       const lane = this.lane(r);
       let warning = false;
       for(const o of lane.objects) {
@@ -92,7 +92,7 @@ export class Voyage {
       if(warning && !lane.warning && Math.abs(r-this.row)<6) this.emit('warn');
       lane.warning = warning;
     }
-    for(const r of this.lanes.keys()) if(r<this.row-11 || r>this.row+24) this.lanes.delete(r);
+    for(const r of this.lanes.keys()) if(r<this.row-13 || r>this.row+24) this.lanes.delete(r);
   }
   move(dx,dr) {
     if(this.dead || this.queue.length>=2) return;
@@ -107,7 +107,7 @@ export class Voyage {
       return;
     }
     this.face = Math.atan2(dx,-dr);
-    this.hop = {x:this.x,z:this.row,toX,row,age:0,duration:.235,number:(this.steps||0)+1};
+    this.hop = {x:this.x,z:this.row,toX,row,age:0,duration:.235,number:this.steps+1};
     this.steps = this.hop.number;
     this.emit('jump');
   }
@@ -131,6 +131,7 @@ export class Voyage {
   }
   arrive() {
     this.land=.13;
+    if(this.lane(this.row).type==='water') this.emit('raft');
     this.collect(this.lane(this.row));
     this.emit('land');
     if(this.backLimit!==undefined) this.backLimit=Math.max(this.backLimit,this.row);
@@ -173,6 +174,7 @@ export class Voyage {
       this.x=clamp(Math.round(this.x),-EDGE,EDGE);
     }
     this.z=this.row;
+    if(full) this.collect(this.lane(this.row));
     this.height=this.air=this.crash=this.chain=this.comboTime=0;
     this.dead=false;
     this.hop=null;

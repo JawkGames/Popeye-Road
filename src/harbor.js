@@ -1,5 +1,5 @@
 import {PI,box,ball,tube,ring,group,model} from './shapes.js';
-import {random} from './run.js';
+import {random,LEG} from './run.js';
 
 export const ports=[
   // Turf, pavement, ocean, foliage, tile, shop, haze, sunlight
@@ -88,6 +88,8 @@ export function vehicle(parent,lane,o) {
   return m;
 }
 function tree(p,palette,variant) {
+  ball(p,palette[3],.136,.01,-.069,.474,.013,.302,12);
+  ball(p,'#387455',.041,.026,-.04,.205,.009,.138,10);
   tube(p,'#95512d',0,.38,0,.086,.136,.8,8);
   if(variant===1) {
     for(let i=0;i<6;i++) {
@@ -105,6 +107,7 @@ function tree(p,palette,variant) {
   }
 }
 function house(p,palette,i) {
+  box(p,'#657169',.14,.012,-.07,1.84,.026,1.938,.012);
   const h=1.12+i*.41;
   box(p,palette[5],0,h*.5,0,1.54,h,1.71,.04);
   box(p,palette[4],0,h,0,1.73,.22,1.91,.064);
@@ -121,6 +124,7 @@ function house(p,palette,i) {
   for(let j=-3;j<=3;j++) box(p,j%2?cream:palette[4],j*.219,.91,1.015,.22,.087,.492).rotation.x=.36;
 }
 function lighthouse(p) {
+  ball(p,'#446e58',.172,.015,-.093,.83,.017,.716,14);
   for(let i=0;i<5;i++) tube(p,i%2?red:cream,0,.34+i*.57,0,.61-i*.05,.66-i*.05,.57,16);
   tube(p,dark,0,2.965,0,.558,.533,.165);
   tube(p,'#ffda69',0,3.296,0,.322,.333,.55);
@@ -166,7 +170,7 @@ function base(p,type,palette,part,variant) {
 export function makeRow(scene,lane) {
   const root=group(scene,0,0,-lane.row);
   const theme=lane.port%ports.length,palette=ports[theme];
-  const part=lane.row%24===0?0:1;
+  const part=lane.row%LEG===0?0:1;
   const id=lane.seed%3;
   model(root,['lane',theme,lane.type,part,id].join(),p=>base(p,lane.type,palette,part,id));
   if(lane.type==='bank') {
@@ -179,6 +183,14 @@ export function makeRow(scene,lane) {
       } else model(root,'tree'+theme,p=>tree(p,palette,theme),x,0,0);
     }
     for(const x of lane.blockers) model(root,'tree'+theme,p=>tree(p,palette,theme),x,0,0).scale.setScalar(.86);
+  }
+  if(lane.type==='water') {
+    root.foam=model(root,'seafoam'+id,p=>{
+      for(let i=0;i<12;i++) {
+        const x=i*1.22-7.4;
+        box(p,'#a5fff3',x,.018,Math.cos(i*3+id)*.372,.205,.012,.025);
+      }
+    });
   }
   if(lane.type==='rail') {
     const x=-3.67*lane.sign;

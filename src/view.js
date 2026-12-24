@@ -58,12 +58,12 @@ export class Harbor {
   updateRows() {
     const {run,rows}=this;
     for(const [r,row] of rows) {
-      if(r<run.row-10 || r>run.row+22) {
+      if(r<run.row-12 || r>run.row+22) {
         row.removeFromParent();
         rows.delete(r);
       }
     }
-    for(let i=run.row-10;i<=run.row+22;i++) {
+    for(let i=run.row-12;i<=run.row+22;i++) {
       const lane=run.lane(i);
       if(!rows.has(i)) {
         const row=makeRow(this.world,lane);
@@ -77,6 +77,7 @@ export class Harbor {
       const row=rows.get(i);
       const water=lane.type==='water';
       const t=run.t;
+      if(row.foam) row.foam.position.x=lane.sign*Math.sin(t*1.7+i)*.49;
       lane.objects.forEach((o,j)=>{
         const {car,shade}=row.cars[j];
         car.position.x=o.x;
@@ -116,9 +117,9 @@ export class Harbor {
     const hero=this.hero,t=this.clock;
     this.puff-=dt;
     if(this.puff<=0) {
-      this.puff=.205;
+      this.puff=.19;
       const tip=hero.tip.getWorldPosition(new T.Vector3());
-      this.particle(tip,'#fffaf1',.093,.67,.19,.6,.09);
+      this.particle(tip,'#fffaf1',.108,.74,.26,.68,.09);
     }
     const palette=trails[hero.look[3]];
     this.streak-=dt;
@@ -134,7 +135,7 @@ export class Harbor {
       const a=f.userData;
       a.left-=dt;
       if(a.left<=0) { f.visible=false; continue; }
-      const smoke=a.r===.093;
+      const smoke=a.r===.108;
       const s=a.r*(smoke?Math.sin(a.left/a.life*PI):a.left/a.life);
       f.scale.set(s,a.chip?s*.52:s,a.chip?s*.36:s);
       f.position.x+=a.vx*dt;
@@ -172,8 +173,8 @@ export class Harbor {
         this.scene.fog.color.set(ports[port][6]);
         this.sun.color.set(ports[port][7]);
       }
-      height=Math.min(22.8,Math.max(10.2,9.72/ratio));
-      const ahead=height*.155;
+      height=Math.min(22,Math.max(10.2,9.72/ratio));
+      const ahead=height*.168;
       this.lead+=(run.z-this.lead)*(1-Math.exp(-dt*10));
       const z=-this.lead-ahead;
       const x=ahead*.19+run.x*.12;

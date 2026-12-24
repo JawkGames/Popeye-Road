@@ -106,7 +106,7 @@ function results(t,s) {
   return panel(s.record?t.record:t.over,stats+
     (bonus>0?ad('double',t.double+'  +'+bonus,'gold'):'')+
     ad('continue',t.continue,'green')+
-    (r.leg>0?ad('checkpoint',t.checkpoint):'')+
+    ad('checkpoint',t.checkpoint+' · '+(r.leg+1))+
     `<nav>${round('home','home',t.home)}${button('restart',icon('retry')+t.again,'blue')}</nav>`,'results');
 }
 function render(s) {
@@ -124,15 +124,20 @@ function render(s) {
 function status(run) {
   const el=document.getElementById('points');
   if(!el) return;
-  const stats=run.score+'<small>'+run.far+' m'+(run.comboTime>0&&run.chain>1?'  ×'+run.chain:'')+'</small>';
-  if(el.innerHTML!==stats) el.innerHTML=stats;
+  const combo=run.comboTime>0&&run.chain>1?'  ×'+run.chain:'';
+  const stamp=run.score+'/'+run.far+combo;
+  if(el.dataset.stamp!==stamp) {
+    if(el.dataset.stamp && run.comboTime>.81) el.animate([{scale:1.11},{scale:1}],{duration:146});
+    el.innerHTML=run.score+'<small>'+run.far+' m'+combo+'</small>';
+    el.dataset.stamp=stamp;
+  }
   const wallet=document.querySelector('.wallet .money');
   if(wallet.dataset.value!==String(data.coins)) {
     wallet.innerHTML=coin+' '+data.coins;
     wallet.dataset.value=data.coins;
   }
   const note=document.getElementById('guide');
-  note.hidden=run.steps>0;
+  if(note.hidden!==(run.steps>0)) note.hidden=run.steps>0;
   const power=document.getElementById('power');
   const label=[run.shield?'🛡':run.grace>0?'🛟 '+Math.ceil(run.grace):'',run.magnet?'🧲':run.shortMagnet>0?'🧲 '+Math.ceil(run.shortMagnet):''].join(' ').trim();
   if(power.textContent!==label) power.textContent=label;

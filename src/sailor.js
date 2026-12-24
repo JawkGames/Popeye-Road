@@ -118,7 +118,9 @@ export class Sailor {
         const fold=box(p,scarf,sign*.102,.352,.116,.257,.105,.101,.035);
         fold.rotation.z=sign*.55;
         box(p,trim,sign*.099,.359,.17,.19,.013,.011).rotation.z=sign*.55;
-        for(let i=0;i<(kind===1?2:1);i++) ball(p,brass,kind===1?sign*.072:0,.224-i*.084,.188,.026,.027,.018);
+        if(kind===1 || sign===1) {
+          for(let i=0;i<2;i++) ball(p,brass,kind===1?sign*.072:0,.218-i*.084,.188,.026,.027,.018);
+        }
       }
       ball(p,scarf,0,.298,.168,.043,.054,.031);
       tube(p,leather,0,.02,0,.216,.217,.07,22).scale.z=.8;
@@ -162,7 +164,7 @@ export class Sailor {
     this.pivot.position.y=.74-.33*crash+.28*Math.sin(crash*PI);
     this.turn.scale.set(1+land*.1,1-land*.16+.045*lift,1+land*.1);
     this.upper.rotation.set(.025*bob-.06*lift,.14*side*lift,.045*bob);
-    this.neck.rotation.set(-.1+.072*bob-.18*lift,showcase?.14*Math.cos(t*2):-.25+.15*Math.sin(t*3),-.066*bob);
+    this.neck.rotation.set(-.1+.072*bob-.18*lift,showcase?.14*Math.cos(t*2):-.46+.18*Math.sin(t*3),-.066*bob);
     for(const {arm,elbow,thigh,knee,sign} of this.limbs) {
       const stride=side*sign;
       thigh.rotation.x=lift*(stride*.81-.44)-.16*land;

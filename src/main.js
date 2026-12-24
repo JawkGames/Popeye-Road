@@ -44,6 +44,7 @@ function event(name,value) {
   switch(name) {
     case 'jump': sound('jump',.56,1+Math.random()*.09); break;
     case 'land': sound('land',.4); break;
+    case 'raft': sound('blub',.52); break;
     case 'blocked': sound('stomp',.36); break;
     case 'warn': sound('warn',.68); break;
     case 'save':
@@ -200,9 +201,9 @@ function act(action) {
     case 'languages': page('languages'); break;
     case 'language': data.language=value; home(); break;
     case 'privacy': consent('privacy').then(()=>render(state)); break;
-    case 'daily': page('daily'); break;
+    case 'daily': sound('open',.55); page('daily'); break;
     case 'claim': case 'boost': claim(i,key==='boost'); break;
-    case 'shop': state.tab=0; state.tryOn=data.look.slice(); page('shop'); break;
+    case 'shop': sound('open',.55); state.tab=0; state.tryOn=data.look.slice(); page('shop'); break;
     case 'tab':
       state.tab=i;
       state.tryOn=data.look.slice();
@@ -210,6 +211,7 @@ function act(action) {
       render(state);
       break;
     case 'pick':
+      sound('pop',.34);
       state.tryOn[state.tab]=i;
       if(state.tab===0) state.tryOn[1]=0;
       view.hero.dress(state.tryOn);
@@ -231,7 +233,7 @@ function act(action) {
       withAd(2,()=>{run.revive(true); page('play'); sound('heal');});
       break;
     case 'checkpoint':
-      offer(t.checkpoint,()=>{
+      offer(t.checkpoint+' · '+t.port+' '+(run.leg+1),()=>{
         run.revive(false);
         view.lead=run.row;
         page('play');
@@ -320,9 +322,10 @@ class Road extends Phaser.Scene {
       } else if(!run.dead) status(run);
     }
     if(state.mode==='pause'||state.mode==='over') {
-      if(this.still===state.mode && this.lastSize===innerWidth+innerHeight) return;
+      if(this.still===state.mode && this.lastWidth===innerWidth && this.lastHeight===innerHeight) return;
     }
-    this.lastSize=innerWidth+innerHeight;
+    this.lastWidth=innerWidth;
+    this.lastHeight=innerHeight;
     this.still=state.mode;
     view.draw(dt,state.mode);
   }
