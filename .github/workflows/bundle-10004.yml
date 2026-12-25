@@ -1,0 +1,64 @@
+name: Popeye Road 1.0.4 signed bundle
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/bundle-10004.yml']
+permissions:
+  contents: read
+jobs:
+  android:
+    if: github.event.before == '76d71262b33313060e06ff157563709776830242'
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 76d71262b33313060e06ff157563709776830242
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: |
+          if [ ! -d "$ANDROID_HOME/platforms/android-36" ] || [ ! -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+          fi
+      - run: npm install --no-fund --no-audit
+      - run: npm run check
+      - run: npm run android
+      - name: Sign Play bundle
+        working-directory: android
+        env:
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          set -eu
+          test -n "$UPLOAD_KEYSTORE_BASE64"
+          test -n "$UPLOAD_KEY_PASSWORD"
+          export KEYSTORE_PATH="$RUNNER_TEMP/upload.jks"
+          trap 'rm -f "$KEYSTORE_PATH"' EXIT
+          printf '%s' "$UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          bash gradlew :app:bundleRelease --no-daemon
+      - name: Verify signature and packaged game
+        run: |
+          set -euo pipefail
+          file=Popeye-Road-1.0.4.aab
+          cp android/app/build/outputs/bundle/release/app-release.aab "$file"
+          jarsigner -verify "$file" | grep -F 'jar verified.'
+          unzip -tq "$file"
+          unzip -p "$file" base/assets/public/index.html | cmp - index.html
+          unzip -p "$file" base/assets/public/assets/popeye-kafa.glb | cmp - assets/popeye-kafa.glb
+          cat android/app/version.properties
+          sha256sum "$file"
+      - uses: actions/upload-artifact@v7
+        with:
+          archive: false
+          path: Popeye-Road-1.0.4.aab
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: R8-mapping-10004
+          path: android/app/build/outputs/mapping/release/mapping.txt
