@@ -72,11 +72,15 @@ export class Sailor {
     this.pivot=group(this.turn,0,.74,0);
     this.body=group(this.pivot,0,-.74,0);
     this.upper=group(this.body,0,.54,0);
-    this.neck=group(this.upper,0,.48,.01);
+    // The shared GLB includes the neck. Seat it inside the shirt, with
+    // the same pivot and model-space offset as the lighthouse character.
+    const scale=.38;
+    const fit=scale/.45;
+    this.neck=group(this.upper,0,.505,0);
     this.face=face;
     this.neck.add(face);
-    face.position.set(.015,-.084,.075);
-    face.scale.setScalar(.38);
+    face.position.set(.012,-.262,.085).multiplyScalar(fit);
+    face.scale.setScalar(scale);
     this.tip=group(face,.70,1.425,.525);
     this.limbs=[];
     for(const sign of [-1,1]) {
@@ -106,12 +110,17 @@ export class Sailor {
     for(const item of this.clothing||[]) item.removeFromParent();
     this.clothing=[];
     const wear=(parent,key,build,...pos)=>this.clothing.push(model(parent,key,build,...pos));
-    wear(this.neck,'hat'+suit,p=>cap(p,hat,trim,kind),-.008,.519,-.018);
+    const head=this.face.position;
+    wear(this.neck,'hat'+suit,p=>cap(p,hat,trim,kind),head.x-.023,head.y+.603,head.z-.093);
     this.clothing[0].rotation.z=-.094;
     wear(this.upper,'shirt'+kit,p=>{
       ball(p,shirt,0,.205,0,.254,.286,.19,18);
       tube(p,shirt,0,.18,0,.246,.207,.31,22).scale.z=.79;
-      tube(p,skin,0,.449,0,.108,.128,.23);
+      // Wrap the back and sides, leaving the front open between the lapels.
+      const collar=new T.TorusGeometry(.16,.032,10,32,PI*1.68);
+      const band=mesh(p,collar,scarf,0,.428,-.01);
+      band.rotation.set(-PI/2,0,-PI*.34);
+      band.scale.y=.93;
       box(p,scarf,0,.344,-.127,.386,.212,.102,.035).rotation.x=.32;
       box(p,trim,0,.276,-.198,.325,.018,.012);
       for(const sign of [-1,1]) {
