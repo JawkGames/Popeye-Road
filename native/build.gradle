@@ -7,6 +7,7 @@ android {
     namespace 'com.jawk.popeyeroad'
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
+        ndk { debugSymbolLevel 'FULL' }
         applicationId 'com.jawk.popeyeroad'
         minSdk 26
         targetSdk rootProject.ext.targetSdkVersion
