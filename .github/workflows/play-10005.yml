@@ -1,0 +1,44 @@
+name: Road 1.0.5 Play draft
+on:
+  workflow_run:
+    workflows: ["Popeye Road 1.0.5 signed bundle"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+  id-token: write
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.id == 52842126625 && github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52842126625
+          merge-multiple: true
+      - name: Validate and archive signed bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          jarsigner -verify Popeye-Road-1.0.5.aab | grep -F 'jar verified.'
+          gh release create android-1.0.5 Popeye-Road-1.0.5.aab --repo "$GITHUB_REPOSITORY" --target b34dcc5f42f2d82f3cb9fc63b3647d438db3fb42 --title 'Popeye Road 1.0.5' --notes 'Signed Android bundle for Play draft'
+      - uses: google-github-actions/auth@v2
+        id: gauth
+        with:
+          create_credentials_file: true
+          workload_identity_provider: projects/1039130156976/locations/global/workloadIdentityPools/github/providers/jawkgames
+          service_account: github-play@jawk-play.iam.gserviceaccount.com
+      - uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJson: ${{ steps.gauth.outputs.credentials_file_path }}
+          packageName: com.jawk.popeyeroad
+          releaseFiles: Popeye-Road-1.0.5.aab
+          tracks: production
+          status: draft
