@@ -22,7 +22,9 @@ GitHub Actions ana dalın oyun kodu değiştiğinde yalnızca cihaz APK’sını
 
 ## AdMob
 
-Üretim kimlikleri native/ads.json içindedir. Android tarafı UMP izin akışından sonra üç reklam biçimini hazırlar. Tarayıcı ödül vermez. Reklam ekranından dönerken ödül yalnızca SDK kazanım olayına bağlıdır.
+Üretim kimlikleri native/ads.json içindedir. Android tarafı UMP izin akışından sonra tam ekran reklamlarını hazırlar. Ana menü banner’ı beşinci tur sonrasında, yalnızca native/ads.json içindeki banner alanı gerçek bir Android birim kimliği içeriyorsa açılır.
+
+AdMob teklif eşlemesi için Unity Game ID 800571815. Banner BP_Banner_Android, geçiş BP_Interstitial_Android, ödüllü BP_Rewarded_Android. Ödüllü geçiş yalnızca kendi AdMob birimiyle çalışır. Tarayıcı ödül vermez. Reklam ekranından dönerken ödül yalnızca SDK kazanım olayına bağlıdır.
 
 - Normal geçiş için ilk iki oyun serbesttir. Son geçişten veya açılıştan itibaren en az 115 saniye, son isteğe bağlı reklamdan itibaren en az 65 saniye geçmelidir.
 - Ödüllü geçiş etap başına döndürür veya 15 saniye mıknatıs verir. Teklif ekranında vazgeçilebilir.

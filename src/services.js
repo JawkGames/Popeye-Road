@@ -85,6 +85,9 @@ async function consent(method='start') {
     privacy=(await invoke(method)).privacy;
   } catch { privacy=false; }
 }
+function menuBanner(visible) {
+  if(native) invoke('menuBanner',{visible}).catch(()=>{});
+}
 let lastBreak=Date.now(),lastReward=0,showing=false;
 async function advert(slot) {
   if(!native || showing) return 'offline';
@@ -101,4 +104,4 @@ async function advert(slot) {
   } catch { return 'offline'; }
   finally { showing=mute=false; levels(); }
 }
-export {data,save,daily,advance,bytes,loadSfx,unlock,sound,music,levels,native,privacy,consent,advert};
+export {data,save,daily,advance,bytes,loadSfx,unlock,sound,music,levels,native,privacy,consent,advert,menuBanner};

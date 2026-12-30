@@ -1,5 +1,11 @@
 package com.jawk.popeyeroad;
 
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
+import com.google.android.gms.ads.AdListener;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -34,6 +40,77 @@ public class RoadAds extends Plugin {
     private ConsentInformation consent;
     private boolean started, initialized, busy, closed;
 
+    private boolean menuVisible;
+    private AdView banner;
+    private FrameLayout content;
+
+    @PluginMethod public void menuBanner(PluginCall call) {
+        main.post(() -> {
+            menuVisible = call.getBoolean("visible", false);
+            updateBanner();
+            call.resolve();
+        });
+    }
+
+    private void clearBanner() {
+        if (banner == null) return;
+        AdView old = banner;
+        banner = null;
+        content.removeView(old);
+        if (reserved != null) {
+            FrameLayout.LayoutParams layout = (FrameLayout.LayoutParams)reserved.getLayoutParams();
+            layout.bottomMargin = originalMargin;
+            reserved.setLayoutParams(layout);
+            reserved = null;
+        }
+        old.destroy();
+    }
+
+    private void updateBanner() {
+        if (!menuVisible || closed || !initialized || busy || !consent.canRequestAds()) {
+            clearBanner();
+            return;
+        }
+        String unit = getContext().getString(R.string.road_banner);
+        if (unit.isEmpty() || banner != null) return;
+        content = getActivity().findViewById(android.R.id.content);
+        final int width = AdSize.BANNER.getWidthInPixels(getActivity());
+        final int height = AdSize.BANNER.getHeightInPixels(getActivity());
+        if (content.getWidth() < width) return;
+        AdView item = new AdView(getActivity());
+        banner = item;
+        item.setAdUnitId(unit);
+        item.setAdSize(AdSize.BANNER);
+        item.setAdListener(new AdListener() {
+            @Override public void onAdLoaded() {
+                if (banner != item) return;
+                if (!consent.canRequestAds()) { clearBanner(); return; }
+                if (item.getParent() != null) return;
+                // Reserve space on the game root, never overlay controls.
+                View game = content.getChildAt(0);
+                if (game == null || !(game.getLayoutParams() instanceof FrameLayout.LayoutParams)) {
+                    clearBanner();
+                    return;
+                }
+                FrameLayout.LayoutParams layout = (FrameLayout.LayoutParams)game.getLayoutParams();
+                originalMargin = layout.bottomMargin;
+                layout.bottomMargin += height + Math.round(12 * content.getResources().getDisplayMetrics().density);
+                game.setLayoutParams(layout);
+                reserved = game;
+                content.addView(item,new FrameLayout.LayoutParams(width,height,Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+            }
+            @Override public void onAdFailedToLoad(LoadAdError error) {
+                if (banner == item) clearBanner();
+            }
+        });
+        item.loadAd(new AdRequest.Builder().build());
+    }
+    private View reserved;
+    private int originalMargin;
+
+    @Override protected void handleOnPause() { if (banner != null) banner.pause(); }
+    @Override protected void handleOnResume() { if (banner != null) banner.resume(); }
+
     @PluginMethod public void start(PluginCall call) {
         main.post(() -> {
             consent = UserMessagingPlatform.getConsentInformation(getActivity());
@@ -49,11 +126,13 @@ public class RoadAds extends Plugin {
         call.resolve(response);
         if (closed || !consent.canRequestAds()) return;
         if (initialized) {
+            updateBanner();
             for (int i=0; i<3; i++) preload(i);
         } else if (!started) {
             started = true;
             MobileAds.initialize(getContext(), status -> main.post(() -> {
                 initialized = true;
+                updateBanner();
                 for (int i=0; i<3; i++) preload(i);
             }));
         }
@@ -61,6 +140,7 @@ public class RoadAds extends Plugin {
     @PluginMethod public void privacy(PluginCall call) {
         main.post(() -> {
             if (consent == null || busy) { call.reject("unavailable"); return; }
+            clearBanner();
             UserMessagingPlatform.showPrivacyOptionsForm(getActivity(), error -> {
                 for (int i=0; i<3; i++) ready[i] = null;
                 completeConsent(call);
@@ -118,12 +198,14 @@ public class RoadAds extends Plugin {
                 return;
             }
             busy = true;
+            clearBanner();
             class Result extends FullScreenContentCallback {
                 boolean earned, done;
                 void finish(boolean shown) {
                     if (done) return;
                     done = true;
                     busy = false;
+                    updateBanner();
                     JSObject result = new JSObject();
                     result.put("shown", shown);
                     result.put("reward", earned);
@@ -153,6 +235,7 @@ public class RoadAds extends Plugin {
     }
     @Override protected void handleOnDestroy() {
         closed = true;
+        clearBanner();
         main.removeCallbacksAndMessages(null);
         for (int i=0; i<3; i++) ready[i] = null;
     }

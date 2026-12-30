@@ -3,7 +3,7 @@ import {loadFace} from './sailor.js';
 import {Harbor} from './view.js';
 import {tasks,costs} from './catalog.js';
 import {dictionary} from './words.js';
-import {data,save,daily,advance,bytes,loadSfx,unlock,sound,music,levels,native,consent,advert} from './services.js';
+import {data,save,daily,advance,bytes,loadSfx,unlock,sound,music,levels,native,consent,advert,menuBanner} from './services.js';
 import {render,status,toast} from './panels.js';
 
 const ui=document.getElementById('ui');
@@ -14,6 +14,7 @@ const words=()=>dictionary(data.language);
 function page(mode) {
   gesture=null;
   state.mode=mode;
+  menuBanner(mode==='home' && data.games>=5);
   state.offer=null;
   render(state);
   if(mode==='play') status(state.run);

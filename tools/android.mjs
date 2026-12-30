@@ -9,7 +9,8 @@ const [major, minor, patch] = version.split('.').map(Number);
 const ids = json('native/ads.json');
 if (!/^ca-app-pub-7983529419004158~\d{10}$/.test(ids.app)) throw Error('Invalid AdMob app');
 const units = ['interstitial', 'rewardedInterstitial', 'rewarded'].map(k => ids[k]);
-if (new Set(units).size !== 3 || units.some(id => !/^ca-app-pub-7983529419004158\/\d{10}$/.test(id))) {
+if (ids.banner) units.push(ids.banner);
+if (new Set(units).size !== units.length || units.some(id => !/^ca-app-pub-7983529419004158\/\d{10}$/.test(id))) {
   throw Error('Missing or invalid production unit');
 }
 const cap = command => execFileSync(process.execPath, ['node_modules/@capacitor/cli/bin/capacitor', command, 'android'], {stdio:'inherit'});
